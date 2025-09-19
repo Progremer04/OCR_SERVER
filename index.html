@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OCRServer :: Glitch_Terminal</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Orbitron for a futuristic feel -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* Custom styles for the hacker/gaming theme */
+        :root {
+            --primary-glow: #00ffcc;
+            --secondary-glow: #ff00ff;
+            --bg-dark: #0a0a14;
+            --bg-panel: #1a1a2e;
+            --border-color: rgba(0, 255, 204, 0.3);
+            --font-main: 'Orbitron', sans-serif;
+            --font-mono: 'Share Tech Mono', monospace;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: 
+                linear-gradient(rgba(0, 255, 204, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 204, 0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+            font-family: var(--font-main);
+            color: var(--primary-glow);
+            text-shadow: 0 0 5px var(--primary-glow);
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Add a subtle vignette and scan lines for an 8K/CRT feel */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, transparent 50%, var(--bg-dark) 100%);
+            pointer-events: none;
+            z-index: 10;
+        }
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(0deg, rgba(0,0,0,0.3) 0px, rgba(0,0,0,0.3) 1px, transparent 1px, transparent 2px);
+            pointer-events: none;
+            z-index: 11;
+            opacity: 0.5;
+            animation: scanline 10s linear infinite;
+        }
+        @keyframes scanline {
+            from { background-position: 0 0; }
+            to { background-position: 0 100%; }
+        }
+
+
+        /* Animated background grid */
+        @keyframes moveGrid {
+            0% { background-position: 0 0; }
+            100% { background-position: 60px 60px; }
+        }
+        body {
+            animation: moveGrid 8s linear infinite;
+        }
+        
+        /* 3D Animated GitHub Corner */
+        .github-corner {
+            perspective: 1000px;
+        }
+        .github-corner svg {
+            fill: var(--primary-glow); 
+            color: var(--bg-dark); 
+            position: absolute; 
+            top: 0; 
+            border: 0; 
+            right: 0;
+            transition: transform 0.5s ease-in-out;
+            transform-style: preserve-3d;
+        }
+        .github-corner:hover svg {
+            transform: rotateY(45deg) rotateX(20deg) scale(1.1);
+            filter: drop-shadow(0 0 15px var(--primary-glow));
+        }
+        .octo-arm, .octo-body {
+            transition: transform 0.3s ease-in-out;
+        }
+        .github-corner:hover .octo-arm {
+            animation: octocat-wave 560ms ease-in-out;
+        }
+        @keyframes octocat-wave {
+            0%, 100% { transform: rotate(0); }
+            20%, 60% { transform: rotate(-25deg); }
+            40%, 80% { transform: rotate(10deg); }
+        }
+
+        /* Glitch effect for titles */
+        .glitch-text {
+            position: relative;
+        }
+        .glitch-text::before,
+        .glitch-text::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            overflow: hidden;
+        }
+        .glitch-text::before {
+            left: 2px;
+            text-shadow: -2px 0 var(--secondary-glow);
+            animation: glitch-anim-1 2s infinite linear alternate-reverse;
+        }
+        .glitch-text::after {
+            left: -2px;
+            text-shadow: -2px 0 var(--primary-glow), 2px 2px var(--secondary-glow);
+            animation: glitch-anim-2 2s infinite linear alternate-reverse;
+        }
+        @keyframes glitch-anim-1 {
+            0% { clip-path: inset(10% 0 80% 0); } 20% { clip-path: inset(50% 0 10% 0); } 40% { clip-path: inset(20% 0 70% 0); } 60% { clip-path: inset(90% 0 5% 0); } 80% { clip-path: inset(40% 0 45% 0); } 100% { clip-path: inset(70% 0 20% 0); }
+        }
+        @keyframes glitch-anim-2 {
+            0% { clip-path: inset(85% 0 5% 0); } 20% { clip-path: inset(25% 0 75% 0); } 40% { clip-path: inset(60% 0 15% 0); } 60% { clip-path: inset(10% 0 85% 0); } 80% { clip-path: inset(75% 0 5% 0); } 100% { clip-path: inset(40% 0 50% 0); }
+        }
+
+        /* Custom UI components that are too complex for utility classes */
+        .checkbox-hacker {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--primary-glow);
+            border-radius: 4px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .checkbox-hacker:checked {
+            background-color: var(--primary-glow);
+            box-shadow: 0 0 10px var(--primary-glow);
+        }
+        .checkbox-hacker:checked::after {
+            content: '✓';
+            color: var(--bg-dark);
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-weight: bold;
+        }
+        .input-toggle-btn.active {
+            background-color: var(--primary-glow);
+            color: var(--bg-dark);
+            text-shadow: none;
+        }
+        
+        /* 3D panel effect */
+        .panel-3d {
+            transform: perspective(1000px) rotateX(2deg) rotateY(-4deg);
+            transition: all 0.3s ease-in-out;
+        }
+        .panel-3d:hover {
+            transform: perspective(1000px) rotateX(0) rotateY(0) translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5), 0 0 30px var(--primary-glow), inset 0 0 20px rgba(0, 255, 204, 0.1);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- GitHub Corner SVG -->
+    <a href="https://github.com/otiai10/ocrserver" class="github-corner" aria-label="View source on Github">
+        <svg width="80" height="80" viewBox="0 0 250 250" aria-hidden="true">
+            <path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path>
+            <path d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2" fill="currentColor" style="transform-origin: 130px 106px;" class="octo-arm"></path>
+            <path d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z" fill="currentColor" class="octo-body"></path>
+        </svg>
+    </a>
+
+    <main class="container mx-auto p-4 md:p-8">
+        
+        <!-- Header Section -->
+        <header class="text-center mb-12">
+            <h1 class="glitch-text text-4xl md:text-6xl font-bold uppercase" data-text="OCR_SERVER">OCR_SERVER</h1>
+             <p class="text-lg md:text-xl mt-2 tracking-widest">
+                Gosseract Graphical API Client // v2.1
+            </p>
+        </header>
+
+        <section class="text-center mb-12 p-4 border-2 border-dashed border-[--border-color] rounded-lg">
+            <h2 class="text-2xl mb-2 glitch-text" data-text="PROJECT_LINKS">PROJECT_LINKS</h2>
+            <p class="text-gray-400 font-mono">
+                Graphical API Client for <b><a href="https://github.com/otiai10/ocrserver" target="_blank" class="text-[var(--primary-glow)] hover:text-[var(--secondary-glow)] transition-colors">OCRSERVER</a></b>, 
+                a working example of <a href="https://github.com/otiai10/gosseract" target="_blank" class="text-[var(--primary-glow)] hover:text-[var(--secondary-glow)] transition-colors">gosseract</a>.
+            </p>
+        </section>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            
+            <!-- Left Panel: Input -->
+            <section class="p-6 rounded-lg bg-[--bg-panel] border border-[--border-color] shadow-[0_0_20px_rgba(0,255,204,0.1),_inset_0_0_15px_rgba(0,255,204,0.05)] panel-3d">
+                <h2 class="text-2xl font-bold mb-4 border-b-2 border-[var(--border-color)] pb-2">INPUT_STREAM</h2>
+                
+                <div class="flex-grow">
+                    <div id="dropzone-wrapper">
+                        <div id="dropzone" class="w-full h-64 flex flex-col justify-center items-center rounded-md cursor-pointer text-gray-400 p-4 text-center border-2 border-dashed border-[--border-color)] transition-all duration-300 ease-in-out hover:border-[--primary-glow] hover:bg-[rgba(0,255,204,0.1)] hover:shadow-[0_0_25px_var(--primary-glow)]">
+                            <img id="img-preview" src="" class="hidden max-h-full max-w-full rounded-md"/>
+                            <div id="dropzone-text" class="flex flex-col items-center">
+                                <i class="fas fa-upload text-4xl mb-3"></i>
+                                <p class="font-bold">DROP IMAGE HERE</p>
+                                <p>or PASTE from clipboard</p>
+                                <p>or <span class="font-bold text-[var(--primary-glow)]">CLICK</span> to browse</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="base64-wrapper" class="hidden">
+                        <textarea id="base64-input" placeholder="Paste raw base64 string here..." class="w-full h-64 p-2 rounded-md bg-[rgba(10,10,20,0.5)] border border-[--border-color] text-[--primary-glow] font-mono transition-all duration-300 ease-in-out focus:outline-none focus:shadow-[0_0_15px_var(--primary-glow)] focus:border-[--primary-glow] resize-none"></textarea>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-4 border-t border-[--border-color] flex justify-between items-center">
+                    <div class="flex space-x-2">
+                        <button id="file-mode-btn" class="input-toggle-btn active px-3 py-1 border border-[--border-color] rounded-md transition-colors duration-200">File</button>
+                        <button id="base64-mode-btn" class="input-toggle-btn px-3 py-1 border border-[--border-color] rounded-md transition-colors duration-200">Base64</button>
+                    </div>
+                    <button id="cancel-btn" class="p-2 bg-red-500/50 text-white rounded-md hover:bg-red-500/80 transition-all hidden"><i class="fas fa-times mr-2"></i>Clear</button>
+                </div>
+                <input type="file" id="file-input" class="hidden" accept="image/*"/>
+            </section>
+
+            <!-- Right Panel: Options -->
+            <section class="p-6 rounded-lg bg-[--bg-panel] border border-[--border-color] shadow-[0_0_20px_rgba(0,255,204,0.1),_inset_0_0_15px_rgba(0,255,204,0.05)] panel-3d">
+                <h2 class="text-2xl font-bold mb-4 border-b-2 border-[var(--border-color)] pb-2">CONFIG_FLAGS</h2>
+                <div class="space-y-6">
+                    <div>
+                        <label for="langs" class="block mb-2 text-lg uppercase">Languages</label>
+                        <input id="langs" type="text" name="langs" placeholder="eng,jpn" class="w-full p-2 rounded-md bg-[rgba(10,10,20,0.5)] border border-[--border-color] text-[--primary-glow] font-mono transition-all duration-300 ease-in-out focus:outline-none focus:shadow-[0_0_15px_var(--primary-glow)] focus:border-[--primary-glow]">
+                        <p class="text-sm mt-1 text-gray-400">Comma-separated language codes.</p>
+                    </div>
+                    <div>
+                        <label for="whitelist" class="block mb-2 text-lg uppercase">Char Whitelist</label>
+                        <input id="whitelist" type="text" name="whitelist" placeholder="abc0123-/" class="w-full p-2 rounded-md bg-[rgba(10,10,20,0.5)] border border-[--border-color] text-[--primary-glow] font-mono transition-all duration-300 ease-in-out focus:outline-none focus:shadow-[0_0_15px_var(--primary-glow)] focus:border-[--primary-glow]">
+                        <p class="text-sm mt-1 text-gray-400">Specify exact characters to detect.</p>
+                    </div>
+                    <div class="flex items-center">
+                        <input type="checkbox" id="hocr" name="hocr" class="checkbox-hacker mr-3">
+                        <label for="hocr" class="cursor-pointer">Use hOCR format</label>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="my-8">
+            <button id="submit-btn" class="w-full md:w-1/2 mx-auto p-4 rounded-lg text-xl flex justify-center items-center relative overflow-hidden bg-gradient-to-br from-[--primary-glow] to-[--secondary-glow] text-[--bg-dark] font-['Orbitron',_sans-serif] font-bold [text-shadow:none] border-none shadow-[0_0_10px_var(--primary-glow),_0_0_20px_var(--secondary-glow)] transition-all duration-300 ease-in-out hover:scale-105 hover:shadow-[0_0_20px_var(--primary-glow),_0_0_40px_var(--secondary-glow)]">
+                <span id="standby-text">
+                    <i class="fas fa-paper-plane mr-2"></i> INITIATE SCAN
+                </span>
+                <span id="loading-text" class="hidden">
+                    <i class="fas fa-spinner fa-spin mr-2"></i> PROCESSING...
+                </span>
+            </button>
+        </div>
+        
+        <!-- Output Section -->
+        <section class="p-6 rounded-lg bg-[--bg-panel] border border-[--border-color] shadow-[0_0_20px_rgba(0,255,204,0.1),_inset_0_0_15px_rgba(0,255,204,0.05)] panel-3d">
+             <h2 class="text-2xl font-bold mb-4 border-b-2 border-[--border-color)] pb-2">OUTPUT_LOG</h2>
+             <pre id="output" class="p-4 rounded-md overflow-x-auto bg-[rgba(10,10,20,0.7)] border border-[--border-color] text-white font-mono whitespace-pre-wrap break-words min-h-[150px]"></pre>
+        </section>
+
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // DOM Elements
+            const dropzoneWrapper = document.getElementById('dropzone-wrapper');
+            const dropzone = document.getElementById('dropzone');
+            const fileInput = document.getElementById('file-input');
+            const imgPreview = document.getElementById('img-preview');
+            const dropzoneText = document.getElementById('dropzone-text');
+            const base64Wrapper = document.getElementById('base64-wrapper');
+            const base64Input = document.getElementById('base64-input');
+            const fileModeBtn = document.getElementById('file-mode-btn');
+            const base64ModeBtn = document.getElementById('base64-mode-btn');
+            const cancelBtn = document.getElementById('cancel-btn');
+            const submitBtn = document.getElementById('submit-btn');
+            const standbyText = document.getElementById('standby-text');
+            const loadingText = document.getElementById('loading-text');
+            const outputEl = document.getElementById('output');
+            const langsInput = document.getElementById('langs');
+            const whitelistInput = document.getElementById('whitelist');
+            const hocrCheckbox = document.getElementById('hocr');
+
+            let imageBase64 = null;
+            let imageFile = null;
+
+            // --- UI Mode Switching ---
+            fileModeBtn.addEventListener('click', () => {
+                dropzoneWrapper.classList.remove('hidden');
+                base64Wrapper.classList.add('hidden');
+                fileModeBtn.classList.add('active');
+                base64ModeBtn.classList.remove('active');
+                resetInput();
+            });
+
+            base64ModeBtn.addEventListener('click', () => {
+                dropzoneWrapper.classList.add('hidden');
+                base64Wrapper.classList.remove('hidden');
+                fileModeBtn.classList.remove('active');
+                base64ModeBtn.classList.add('active');
+                resetInput();
+            });
+            
+            // --- Image Handling ---
+            const showImagePreview = (dataUrl, file = null) => {
+                imageBase64 = dataUrl;
+                imageFile = file;
+                imgPreview.src = dataUrl;
+                imgPreview.classList.remove('hidden');
+                dropzoneText.classList.add('hidden');
+                cancelBtn.classList.remove('hidden');
+            };
+            
+            const handleFile = (file) => {
+                if (file && file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => showImagePreview(e.target.result, file);
+                    reader.readAsDataURL(file);
+                } else {
+                    showError('Invalid file type. Please select an image.');
+                }
+            };
+
+            const resetInput = () => {
+                imageBase64 = null;
+                imageFile = null;
+                imgPreview.src = '';
+                imgPreview.classList.add('hidden');
+                dropzoneText.classList.remove('hidden');
+                cancelBtn.classList.add('hidden');
+                fileInput.value = ''; // Reset file input
+                base64Input.value = ''; // Reset textarea
+            };
+
+            // Event Listeners for file selection
+            dropzone.addEventListener('click', () => fileInput.click());
+            fileInput.addEventListener('change', (e) => handleFile(e.target.files[0]));
+            cancelBtn.addEventListener('click', resetInput);
+
+            // Drag and Drop
+            dropzone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropzone.classList.add('dragover');
+            });
+            dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+            dropzone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropzone.classList.remove('dragover');
+                handleFile(e.dataTransfer.files[0]);
+            });
+
+            // Clipboard Paste to Dropzone
+            window.addEventListener('paste', (e) => {
+                if (base64Wrapper.classList.contains('hidden')) { // Only paste to dropzone if it's active
+                    const items = e.clipboardData.items;
+                    for (const item of items) {
+                        if (item.type.indexOf('image') !== -1) {
+                            handleFile(item.getAsFile());
+                            break; 
+                        }
+                    }
+                }
+            });
+
+            // Base64 Text Input
+            base64Input.addEventListener('input', () => {
+                const text = base64Input.value.trim();
+                if (text) {
+                    let dataUrl = text;
+                    if (!text.startsWith('data:image')) {
+                        dataUrl = `data:image/png;base64,${text}`;
+                    }
+                    showImagePreview(dataUrl);
+                } else {
+                    resetInput();
+                }
+            });
+
+            // Helper to convert base64 to Blob
+            const dataURLtoBlob = (dataurl) => {
+                const arr = dataurl.split(',');
+                const mime = arr[0].match(/:(.*?);/)[1];
+                const bstr = atob(arr[1]);
+                let n = bstr.length;
+                const u8arr = new Uint8Array(n);
+                while(n--){
+                    u8arr[n] = bstr.charCodeAt(n);
+                }
+                return new Blob([u8arr], {type:mime});
+            }
+
+            // --- API Submission ---
+            const setLoadingState = (isLoading) => {
+                submitBtn.disabled = isLoading;
+                standbyText.classList.toggle('hidden', isLoading);
+                loadingText.classList.toggle('hidden', !isLoading);
+            };
+            
+            const showOutput = (data) => {
+                outputEl.textContent = JSON.stringify(data, null, 2);
+            };
+
+            const showError = (message) => {
+                 outputEl.textContent = JSON.stringify({ error: message }, null, 2);
+            };
+
+            submitBtn.addEventListener('click', async () => {
+                if (!imageBase64) {
+                    showError('No image selected for scanning.');
+                    return;
+                }
+
+                setLoadingState(true);
+                showOutput({ status: "Initializing scan..." });
+
+                const formData = new FormData();
+                const blob = dataURLtoBlob(imageBase64);
+                formData.append('file', blob, imageFile ? imageFile.name : 'image.png');
+                
+                // Add optional parameters if they exist
+                const langs = langsInput.value.trim();
+                if (langs) formData.append('langs', langs);
+                
+                const whitelist = whitelistInput.value.trim();
+                if (whitelist) formData.append('whitelist', whitelist);
+
+                if (hocrCheckbox.checked) formData.append('hocr', 'true');
+
+                try {
+                    // Using a CORS proxy to bypass browser's cross-origin restrictions
+                    const corsProxy = "https://corsproxy.io/?";
+                    const apiUrl = "https://ocr-example.herokuapp.com/file";
+                    const response = await fetch(corsProxy + apiUrl, {
+                        method: 'POST',
+                        body: formData,
+                    });
+
+                    if (!response.ok) {
+                        const errorText = await response.text();
+                        throw new Error(`HTTP error! status: ${response.status}, message: ${errorText}`);
+                    }
+
+                    const result = await response.json();
+                    showOutput(result);
+
+                } catch (error) {
+                    console.error('API Error:', error);
+                    showError(error.message);
+                } finally {
+                    setLoadingState(false);
+                }
+            });
+
+            // Initial state
+            showOutput({ status: "Awaiting input..." });
+        });
+    </script>
+</body>
+</html>
+
